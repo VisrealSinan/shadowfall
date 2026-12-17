@@ -23,9 +23,9 @@ const DuoEscort91=(()=>{
  }
  function actors(){const e=G&&G.duoEscort91;if(!e||G.town||e.phase==='reunited'&&G.t-e.reunitedAt>8)return [];const list=[{...e,escort91:true,person:e.first}];if(e.other)list.push({...e.other,escort91:true,person:e.first==='tibo'?'poteto':'tibo',face:-1});return list;}
  function draw(e){
-  if(!inView(e.x,e.y,100))return;const col=e.person==='tibo'?'#84ead4':'#c493ec';ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#09161899';ctx.beginPath();ctx.ellipse(0,15,17,6,0,0,TAU);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,16,22,8,0,0,TAU);ctx.stroke();ctx.save();ctx.scale(e.face||1,1);
+  if(!inView(e.x,e.y,100))return;const col=e.person==='tibo'?'#84ead4':'#c493ec';ctx.save();ctx.translate(e.x,e.y);if(!Field3D.active){ctx.fillStyle='#09161899';ctx.beginPath();ctx.ellipse(0,15,17,6,0,0,TAU);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,16,22,8,0,0,TAU);ctx.stroke();ctx.save();ctx.scale(e.face||1,1);
   const base=RebirthArt.cell('paired',2);if(base){const half=e.person==='tibo'?0:1,bob=e.moving?Math.sin(gtime*10)*1.2:Math.sin(gtime*2)*.4;ctx.drawImage(base,half*128,0,128,256,-23,-72+bob,46,92);}else drawExpansionPerson(ctx,e.person,0,gtime*(e.moving?9:2));ctx.restore();
-  ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#091618';const name=e.person==='tibo'?'Tibo':'Poteto';ctx.strokeText(name,0,-64);ctx.fillStyle=col;ctx.fillText(name,0,-64);ctx.restore();
+  }ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#091618';const name=e.person==='tibo'?'Tibo':'Poteto';ctx.strokeText(name,0,-64);ctx.fillStyle=col;ctx.fillText(name,0,-64);ctx.restore();
  }
  function marker(){const e=G&&G.duoEscort91;if(!e||G.town||G.ended||state==='dying')return;const target=e.phase==='waiting'?e:e.phase==='reunion'?e.other:null;if(target)qArrow(target.x,target.y-30,'#a2dfd2','∞');}
  function hud(){

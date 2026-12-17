@@ -1,10 +1,10 @@
 {
- "version": "101",
- "date": "2026-11-03",
+ "version": "102",
+ "date": "2026-12-17",
  "minLauncher": "2.0.0",
  "notes": [
-  "Painted artwork across quests, events, trader offers, achievements and reward popups.",
-  "Match event prompts, evolution details and card transitions to the current artwork."
+  "Explore all ten maps with a new 3D camera, animated heroes, enemies and scenery.",
+  "Press V during play or use Settings to switch between Hunt 3D, Overhead 3D and Classic 2D."
  ],
  "files": [
   {
@@ -34,8 +34,8 @@
   },
   {
    "name": "index.html",
-   "sha256": "4ad3f0b5b5a717cb87b2ede988d24ad776a41c4cbb90ebc29463ba2d694e5bbe",
-   "size": 2848538
+   "sha256": "22eff3e821038ad4081ee9db302094081b6b5c920a43dbd9f9ffbd24a674f7ec",
+   "size": 2850324
   },
   {
    "name": "manifest.webmanifest",
@@ -44,8 +44,8 @@
   },
   {
    "name": "sw.js",
-   "sha256": "d6042b7f479fc0ee6ad005f1b0b88ffbe52377504c5ac1609c9f98f508387a09",
-   "size": 3641
+   "sha256": "4da95d6e4349b62ea0b8aa605fb6981c46b12f6e78bfbd105f8d309b2f24cf2c",
+   "size": 3664
   },
   {
    "name": "assets/actor-animation-manifest.js",
@@ -4889,8 +4889,8 @@
   },
   {
    "name": "assets/rebirth-art.js",
-   "sha256": "cea487b14afce44d21d3ab48009d7f03478d612a35f8c378c5af52ede508a8ea",
-   "size": 9126
+   "sha256": "a7e4d7dcda2e694831d7d54b581df9e29035d179115808df5bbd2731b4bcff5d",
+   "size": 9139
   },
   {
    "name": "assets/rebirth-content.js",
@@ -5724,8 +5724,8 @@
   },
   {
    "name": "assets/polish87.js",
-   "sha256": "b570c0b687597ce4ae2c7558f420129d79cdd894b49f4c2df1db0deb11c78d8c",
-   "size": 3825
+   "sha256": "091563d4aad48bf7af6e7dc891c518692641350a309d2f8ba9e7847601d2aafd",
+   "size": 3814
   },
   {
    "name": "assets/polish87.css",
@@ -7569,8 +7569,8 @@
   },
   {
    "name": "assets/duo-escort91.js",
-   "sha256": "5eeed48b27a08de7b8aac30d751d1848822383b7beff454cf8536ab22ec0c24e",
-   "size": 4392
+   "sha256": "62aaa0584f533700b3ad451673e61456ccffb01d4f21ecb1e703b4bcd3f1c437",
+   "size": 4413
   },
   {
    "name": "assets/shaman92.js",
@@ -7709,8 +7709,8 @@
   },
   {
    "name": "assets/hollow-bell93.js",
-   "sha256": "5bda186447ae7d4c05ac1bbd212a721d7b21d30b47e8d3deb2cf3b8fc0dd080d",
-   "size": 7161
+   "sha256": "b4787081c6cc3c3f43dc9c1337b6e2a2c5df49affd679410994d24ed08ca4f53",
+   "size": 7182
   },
   {
    "name": "assets/spell-visuals94.js",
@@ -8746,6 +8746,11 @@
    "name": "assets/popup-art101.css",
    "sha256": "463cfb1d99e9c92305b216171a71b9c35a2dcbe797c7de35889c409af64b04ad",
    "size": 2033
+  },
+  {
+   "name": "assets/field3d.js",
+   "sha256": "2fe306fa0723cdf1e679e17f45341e55eb80fdc8dbce16a4adf89c2cd9f89511",
+   "size": 43136
   }
  ]
 }

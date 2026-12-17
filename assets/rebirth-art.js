@@ -63,7 +63,7 @@ const RebirthArt=(()=>{
  }
  function groundTile(map){const i=ART_V85.maps.indexOf(map),a=ART_V85.atlases.ground,im=load(a.src);if(i<0||!im.complete||!im.naturalWidth)return null;if(materials.has(map))return materials.get(map);const r=a.regions[i],c=document.createElement('canvas');c.width=c.height=384;const g=c.getContext('2d');g.drawImage(im,...r,0,0,384,384);materials.set(map,c);return c;}
  function worldGround(cx,cy){
-  const tile=groundTile(G.map);if(!tile)return false;const size=224,vw=W/ZOOM,vh=H/ZOOM,x0=Math.floor((cx-vw/2)/size)*size,y0=Math.floor((cy-vh/2)/size)*size;ctx.save();ctx.imageSmoothingEnabled=true;
+  const tile=groundTile(G?.map || "forest");if(!tile)return false;const size=224,vw=W/ZOOM,vh=H/ZOOM,x0=Math.floor((cx-vw/2)/size)*size,y0=Math.floor((cy-vh/2)/size)*size;ctx.save();ctx.imageSmoothingEnabled=true;
   for(let x=x0;x<cx+vw/2;x+=size)for(let y=y0;y<cy+vh/2;y+=size){ctx.save();ctx.translate(x+size/2,y+size/2);ctx.scale((Math.floor(x/size)&1)?-1:1,(Math.floor(y/size)&1)?-1:1);ctx.drawImage(tile,-size/2,-size/2,size+.6,size+.6);ctx.restore();}ctx.restore();return true;
  }
  function actorPortrait(cls,race,form=''){const v=ActorAnimations.variant({cls,race,form});if(!v)return '';const key='actor:'+v.key+':'+v.src;if(previews.has(key))return previews.get(key);let base=v.atlas?cell(v.atlas,v.atlasIndex):null;

@@ -12,7 +12,7 @@ const Polish87=(()=>{
   if(!G||G.town||state==='dying')return;const L=FIELD_LAYOUT||FieldHUD.layout(W,H,SAFE),top=L.stats.y+L.stats.h+24,bottom=L.dock.y-20,seen=[];
   for(const e of enemies){
    if(e.dead||!(e.boss||e.mini||ETYPES[e.type]?.lostShadow))continue;
-   const p=FieldHUD.edgeMarker((e.x-QCX)*ZOOM+W/2,(e.y-QCY)*ZOOM+H/2,W,H,{top,bottom,left:27,right:W-27});if(!p)continue;
+   const p=FieldHUD.edgeMarker(...Field3D.screen(e.x,e.y),W,H,{top,bottom,left:27,right:W-27});if(!p)continue;
    let y=p.y;for(const q of seen)if(Math.hypot(p.x-q.x,y-q.y)<38)y=Math.max(top,Math.min(bottom,y+39));seen.push({x:p.x,y});
    const col=ETYPES[e.type]?.lostShadow?'#c9a2de':'#df9b7a';ctx.save();ctx.translate(p.x,y);ctx.fillStyle='#101c1cf0';ctx.strokeStyle=col;ctx.lineWidth=1.6;
    ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();ctx.stroke();ctx.rotate(p.angle);ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(14,-6);ctx.lineTo(14,6);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.rotate(-p.angle);

@@ -1317,6 +1317,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 <link rel="stylesheet" href="assets/popup-art101.css">
 </head>
 <body>
+<canvas id="world3d" hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+<div style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><canvas id="fx3d" hidden style="position:absolute"></canvas></div>
 <canvas id="c"></canvas>
 <div id="safe"></div>
 <div id="achBanner" aria-live="polite"></div>
@@ -1329,7 +1331,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 
 <div id="title" class="screen">
  <div class="logo"><svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#f2c94c"/><stop offset="1" stop-color="#a8771e"/></linearGradient></defs><path d="M38 8a24 24 0 1 0 18 34A20 20 0 1 1 38 8z" fill="url(#cg)" stroke="#2a0a14" stroke-width="2.5"/><path d="M40 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#d42a4c" stroke="#2a0a14" stroke-width="2"/></svg><span class="spark" style="left:6%;top:30%;animation-delay:.2s"></span><span class="spark" style="right:8%;top:12%;animation-delay:1s"></span><span class="spark" style="right:20%;top:62%;animation-delay:1.6s"></span><span class="spark" style="left:24%;top:4%;animation-delay:.7s"></span><div class="l1 solo">SHADOWFALL</div><div class="tag">The night is endless. So is the hunt.</div></div>
- <div class="title-menu"><p class="title-kicker">A DARK FANTASY SURVIVOR</p>
+ <div class="title-menu"><p class="title-kicker">DARK FANTASY SURVIVOR &nbsp; ◆ &nbsp; 3D</p>
  <div class="stats" id="titleStats"></div>
  <button class="btn primary cont hidden" id="btnCont" data-kh="Enter"><span>Continue Run</span><span class="cs" id="contSum"></span></button>
  <button class="btn primary" id="btnPlay" data-kh="Enter">Begin the Hunt</button>
@@ -1505,7 +1507,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 <div class="audrow" id="row_sfx"><div class="audhd"><span class="audic">✦</span><b>Sound effects</b><span class="audval" id="val_sfx"></span><button class="audtog" id="tog_sfx" aria-label="Sound effects enabled" aria-pressed="true">On</button></div><input type="range" min="0" max="100" step="1" id="vol_sfx" aria-label="Sound effects volume"></div>
 <div class="audrow" id="row_jsfx"><div class="audhd"><span class="audic">⤒</span><b>Jump sound</b><span class="audval">A soft hop when you jump</span><button class="audtog" id="tog_jsfx" aria-label="Jump sound enabled" aria-pressed="true">On</button></div></div>
 <button class="btn small settings-action" id="btnAudTest">▷ Test sounds</button><p class="audnote">Music and sounds are generated on your device. On iPhone, audio follows the silent switch and starts after your first tap.</p></section>
-<div class="settings-column"><section class="settings-card"><header><i aria-hidden="true">◐</i><div><h3>Visibility</h3><p>Keep your path through the horde in sight.</p></div></header><div id="settingsVisibility"></div><div class="settings-range-labels"><span>Less clutter</span><span>Full effects</span></div></section>
+<div class="settings-column"><section class="settings-card"><header><i aria-hidden="true">◐</i><div><h3>Visibility</h3><p>Keep your path through the horde in sight.</p></div></header><div class="audrow"><div class="audhd"><b>Field camera</b><button class="btn small" id="fieldCamera" aria-label="Cycle field camera">Hunt · 3D</button></div></div><div id="settingsVisibility"></div><div class="settings-range-labels"><span>Less clutter</span><span>Full effects</span></div></section>
 <section class="settings-card"><header><i aria-hidden="true">✥</i><div><h3>Controls</h3><p>Your controller and touch preferences.</p></div></header>
 <div class="audrow" id="row_rumble"><div class="audhd"><span class="audic">✥</span><b>Controller rumble</b><span class="audval" id="val_pad">No controller</span><button class="audtog" id="tog_rumble" aria-label="Controller rumble enabled" aria-pressed="true">On</button></div></div>
 <div class="audrow" id="row_jbtn"><div class="audhd"><span class="audic">⬆</span><b>Phone jump button</b><span class="audval">Touch screens</span><button class="audtog" id="tog_jbtn" aria-label="Phone jump button enabled" aria-pressed="false">Off</button></div></div>
@@ -1602,6 +1604,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 <script src="assets/art99.js"></script>
 <script src="assets/quests100.js"></script>
 <script src="assets/popup-art101.js"></script>
+<script src="assets/field3d.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -1610,7 +1613,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
    ========================================================= */
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
-const cv = $('c'), ctx = cv.getContext('2d');
+const cv = $('c'); let ctx = cv.getContext('2d');
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 let GOD = params.has('god');
@@ -11933,7 +11936,8 @@ function t36Layout(T) { if (T.deco && T.decoK === T.theme) return T.deco; const 
   T.deco = out; T.decoK = th; return out; }
 function townDeco() { const T = G.town; if (!T) return []; const L = t36Layout(T), vw = W / ZOOM / 2 + 140, vh = H / ZOOM / 2 + 260, o = []; for (const d of L) if (Math.abs(d.x - P.x) < vw && Math.abs(d.y - P.y) < vh) o.push(d); return o; }
 /* ---------- drawing ---------- */
-function t36DrawDeco(d) { const T = G.town, th = T.theme, t = gtime; ctx.imageSmoothingEnabled = true;const modern=Polish87.shop(d);
+function t36DrawDeco(d) { const T = G.town, th = T.theme, t = gtime; ctx.imageSmoothingEnabled = true;const modern=!Field3D.active&&Polish87.shop(d);
+  if (!Field3D.active) {
   if (d.s&&!modern) { const sc = d.sc || 1; let a = 1; if (d.tall) { const S = d.s, top = d.y - S.ay * sc, lft = d.x - S.ax * sc; if (P.y < d.y - 4 && P.y > top + 10 && P.x > lft + S.w * sc * 0.2 && P.x < lft + S.w * sc * 0.8) a = 0.5; }
     if (d.dim) a *= d.dim; let y = d.y; if (d.float) y += Math.sin(t * 1.3 + d.bob) * 5; ctx.globalAlpha = a;
     if (d.flip) { ctx.save(); ctx.translate(d.x, y); ctx.scale(-1, 1); t36D(d.s, 0, 0, sc); ctx.restore(); } else t36D(d.s, d.x, y, sc);
@@ -11955,7 +11959,8 @@ function t36DrawDeco(d) { const T = G.town, th = T.theme, t = gtime; ctx.imageSm
   if (d.orb) { ctx.globalCompositeOperation = 'lighter'; gl36('#9fdcff', d.x, d.y - 38, 20, 0.35 + 0.15 * Math.sin(t * 2 + d.x * 0.05)); ctx.globalCompositeOperation = 'source-over'; }
   if (d.key) { ctx.globalCompositeOperation = 'lighter'; gl36('#ffd98a', d.x, d.y - 104, 60, 0.35 + 0.1 * Math.sin(t * 2)); for (let i = 0; i < 5; i++) { const a = t * 0.8 + i / 5 * TAU; gl36('#ff9ae6', d.x + Math.cos(a) * 22, d.y - 70 + Math.sin(a) * 30, 10, 0.7); } ctx.globalCompositeOperation = 'source-over'; }
   if (d.folk) t36Folk(d, t);
-  if (d.stall) { const S = TOWNS36[th], txt = S.signs[d.stall], fs = Math.max(9, 12.5 / ZOOM), sy = d.y - (th === 'heart' ? 118 : th === 'castle' ? 98 : ZN39[th] ? ZN39[th].signY : 96) - 2;
+  }
+  if (d.stall && !Field3D.active) { const S = TOWNS36[th], txt = S.signs[d.stall], fs = Math.max(9, 12.5 / ZOOM), sy = d.y - (th === 'heart' ? 118 : th === 'castle' ? 98 : ZN39[th] ? ZN39[th].signY : 96) - 2;
     ctx.font = `800 ${fs}px "Trebuchet MS",-apple-system,system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width + fs * 1.3, h = fs * 1.55;
     const P_ = { forest: ['#5a3a1e', '#2e1c0e', '#ffe2a8', '#c89a5a'], castle: ['#2a2430', '#140e16', '#ffd27a', '#c89a3a'], heart: ['#2a1e4a', '#140c26', '#ffe9b8', '#d8a848'], }[th] || (ZN39[th] && ZN39[th].sign);
     ctx.strokeStyle = P_[3]; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(d.x - w / 3, sy + h / 2); ctx.lineTo(d.x - w / 3, sy + h / 2 + 5); ctx.moveTo(d.x + w / 3, sy + h / 2); ctx.lineTo(d.x + w / 3, sy + h / 2 + 5); ctx.stroke();
@@ -11978,10 +11983,12 @@ function t36Folk(d, t) { const x = d.x, y = d.y; if (d.folk === 'none') return; 
     ctx.fillStyle = '#e8c8a0'; ctx.beginPath(); ctx.arc(0, -19, 5, 0, TAU); ctx.fill(); ctx.fillStyle = '#5a3a2a'; ctx.beginPath(); ctx.arc(0, -21, 5.4, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ff8aa0'; ctx.fillRect(-6, -12, 12, 2.4); ctx.restore();
     ctx.globalCompositeOperation = 'lighter'; gl36('#ffc860', x + 14, y - 30 + Math.sin(t * 1.5) * 4, 18, 0.7); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff2c0'; ctx.beginPath(); ctx.arc(x + 14, y - 30 + Math.sin(t * 1.5) * 4, 2.2, 0, TAU); ctx.fill(); } }
 function drawTownWorld(cx, cy) { const T = G.town; if (!T) return; const vw = W / ZOOM, vh = H / ZOOM, th = T.theme || 'forest';
+  if (!Field3D.active) {
   ctx.fillStyle = th === 'heart' ? '#03020a' : th === 'castle' ? '#0a0608' : ZN39[th] ? ZN39[th].bg : '#060c07'; ctx.fillRect(cx - vw / 2 - 4, cy - vh / 2 - 4, vw + 8, vh + 8);
   const gp = t36Ground(th); ctx.imageSmoothingEnabled = true; ctx.drawImage(gp, T.cx - TOWN_GR, T.cy - TOWN_GR, TOWN_GR * 2, TOWN_GR * 2);
   if (th === 'heart') { ctx.globalCompositeOperation = 'lighter'; gl36('#ffd98a', T.cx, T.cy, 120, 0.12 + 0.04 * Math.sin(gtime)); ctx.globalCompositeOperation = 'source-over'; const a = gtime * 0.25; ctx.strokeStyle = 'rgba(40,20,10,.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(T.cx, T.cy); ctx.lineTo(T.cx + Math.sin(a) * 40, T.cy - Math.cos(a) * 40); ctx.stroke(); ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(T.cx, T.cy); ctx.lineTo(T.cx + Math.sin(a / 12) * 26, T.cy - Math.cos(a / 12) * 26); ctx.stroke(); }
+  }
   drawPortalFx(T.cx, T.cy + TOWN_R - 40, gtime, 1.1, 1);
   const fs = Math.max(9, 12.5 / ZOOM); ctx.font = `800 ${fs}px "Trebuchet MS",-apple-system,system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,8,20,.85)'; ctx.strokeText('EXIT', T.cx, T.cy + TOWN_R - 8); ctx.fillStyle = '#bfefff'; ctx.fillText('EXIT', T.cx, T.cy + TOWN_R - 8); }
 /* ---------- lights, particles, ambience ---------- */
@@ -12552,7 +12559,7 @@ function update(dt, dying) {
     if (keys.has('ArrowUp') || keys.has('KeyW')) my -= 1; if (keys.has('ArrowDown') || keys.has('KeyS')) my += 1;
     const kl = Math.hypot(mx, my); if (kl > 0) { mx /= kl; my /= kl; }
     else if (GP.mx || GP.my) { mx = GP.mx; my = GP.my; }                                          // v16: gamepad stick (analog)
-    else if (MM.on) { const dx = MM.x - W / 2, dy = MM.y - H / 2, l = Math.hypot(dx, dy); if (l > 14) { const m = Math.min(1, l / 70); mx = dx / l * m; my = dy / l * m; } } // v16: hold mouse to walk toward the cursor
+    else if (MM.on) { const dx = MM.x - W / 2, dy = (MM.y - H / 2) / Field3D.vertical, l = Math.hypot(dx, dy); if (l > 14) { const m = Math.min(1, l / 70); mx = dx / l * m; my = dy / l * m; } } // v16: hold mouse to walk toward the cursor
     if (joy.on) { const jx = joy.kx - joy.bx, jy = joy.ky - joy.by, jl = Math.hypot(jx, jy); if (jl > joy.R * 0.12) { const m = Math.min(1, jl / joy.R); mx = jx / jl * m; my = jy / jl * m; } }
   }
   const ml = Math.hypot(mx, my); P.moving = ml > 0.05; P.vx = mx; P.vy = my;
@@ -12747,7 +12754,7 @@ function drawQuestWorld() {
 function questLights(L) { const qs = G.quests; if (!qs) return; for (const q of qs) { Quests100.lights(q,L);if (q.k === 'zone') L(q.x, q.y, q.r * 1.6, 0.7); else if (q.k === 'escort') { L(q.x, q.y - 14, 70, 0.8); L(q.tx, q.ty2 - 30, 60, 0.6); } else if (q.k === 'relics') for (const r of q.rel) if (!r[2]) L(r[0], r[1], 40, 0.6); } }
 /* --- screen layer: edge arrows, markers & bars --- */
 function qArrow(x, y, col, ic, hpF) {
-  const sx = (x - QCX) * ZOOM + W / 2, sy = (y - QCY) * ZOOM + H / 2, top = SAFE.t + 126 + (G.boss ? 20 : 0), bot = H - SAFE.b - 110, m = 24;
+  const [sx, sy] = Field3D.screen(x, y), top = SAFE.t + 126 + (G.boss ? 20 : 0), bot = H - SAFE.b - 110, m = 24;
   if (sx > m && sx < W - m && sy > top - 40 && sy < bot + 60) { const b = Math.sin(gtime * 6) * 3, my = sy - 34 * ZOOM + b; // on screen: bobbing chevron above the target
     if (hpF !== undefined) { ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(sx - 21, my + 6, 42, 7, 3.5); ctx.fill(); ctx.fillStyle = col; rr(sx - 20, my + 7, 40 * clamp(hpF, 0, 1), 5, 2.5); ctx.fill(); }
     ctx.fillStyle = col; ctx.strokeStyle = 'rgba(20,6,30,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - 6, my - 4); ctx.lineTo(sx + 6, my - 4); ctx.lineTo(sx, my + 4); ctx.closePath(); ctx.stroke(); ctx.fill();
@@ -12995,6 +13002,7 @@ function npcUI() { const b = $('npcTalk'); if (!b) return; let n = null;
   if (on && b._id !== n.id) { b._id = n.id; const D = NPCS[n.nt]; b.querySelector('.tn').textContent = n.fixed ? 'Pray at the Shrine' : 'Trade with ' + (D.n === '???' ? 'the Stranger' : D.n); b.style.setProperty('--nc', D.col); b.setAttribute('aria-label', 'Trade with ' + D.role); } }
 function drawNpc(n) { if (!inView(n.x, n.y, 70)) return; const D = NPCS[n.nt], A = SPR.npc && SPR.npc[n.nt]; if (!A) return;
   const fade = clamp(Math.min(n.age * 3, n.T * 1.5), 0, 1), fl = n.nt === 'stranger', by = fl ? Math.sin(gtime * 2.2 + n.id) * 3 - 5 : n.mv ? -Math.abs(Math.sin(gtime * 8 + n.id)) * 1.6 : Math.sin(gtime * 2 + n.id) * 0.5;
+  if (!Field3D.active) {
   ctx.globalAlpha = fade; ctx.drawImage(SPR.shadow, n.x - 15 * (fl ? 0.8 : 1), n.y + 11, 30 * (fl ? 0.8 : 1), 9);
   ctx.globalCompositeOperation = 'lighter'; glowAt(D.glow, n.x, n.y - 6, 78, (0.22 + 0.1 * Math.sin(gtime * 3 + n.id)) * fade); ctx.globalCompositeOperation = 'source-over';
   const fr = n.mv ? (Math.floor(gtime * 6 + n.id) & 1) : fl ? (Math.floor(gtime * 2) & 1) : 0;
@@ -13007,8 +13015,9 @@ function drawNpc(n) { if (!inView(n.x, n.y, 70)) return; const D = NPCS[n.nt], A
   else if (n.nt === 'shrine') { glowAt('#8affc8', n.x, n.y + by - 24, 30 + 6 * Math.sin(gtime * 3), fade); for (let i = 0; i < 4; i++) { const a = gtime * 0.9 + i / 4 * TAU; glowAt('#8affc8', n.x + Math.cos(a) * 20, n.y + by - 18 + Math.sin(a) * 7, 9, 0.7 * fade); } }
   else { for (let i = 0; i < 3; i++) { const a = gtime * 1.4 + i / 3 * TAU; glowAt('#c56bff', n.x + Math.cos(a) * 17, n.y + by - 14 + Math.sin(a) * 6, 14, 0.9 * fade); } glowAt('#ffffff', n.x, n.y + by - 26, 8, 0.5 * fade); }
   ctx.globalCompositeOperation = 'source-over';
+  }
   const nf = Math.max(8.5, 12.5 / ZOOM); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${nf}px -apple-system,system-ui,sans-serif`; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,4,20,.85)';
-  const tag = D.n === '???' ? 'Stranger' : D.n, hv = W / ZOOM / 2, tw2 = ctx.measureText(tag).width / 2 + 4, tgx = clamp(n.x, P.x - hv + tw2, P.x + hv - tw2); ctx.strokeText(tag, tgx, n.y + 25); ctx.fillStyle = D.col; ctx.fillText(tag, tgx, n.y + 25);
+  const tag = Field3D.active && n.town ? TOWNS36[G.town.theme].signs[n.nt] : D.n === '???' ? 'Stranger' : D.n, hv = W / ZOOM / 2, tw2 = ctx.measureText(tag).width / 2 + 4, tgx = clamp(n.x, P.x - hv + tw2, P.x + hv - tw2); ctx.strokeText(tag, tgx, n.y + 25); ctx.fillStyle = D.col; ctx.fillText(tag, tgx, n.y + 25);
   if (n.near && state === 'play') { const bf = Math.max(8, 12.5 / ZOOM), bh = bf + 6; ctx.font = `700 ${bf}px -apple-system,system-ui,sans-serif`; const ml = PC ? 34 : 26, t = n.say.length > ml ? n.say.slice(0, ml - 2) + '…' : n.say, w = ctx.measureText(t).width + 10, hv2 = W / ZOOM / 2, x = clamp(n.x, P.x - hv2 + w / 2 + 3, P.x + hv2 - w / 2 - 3), y = n.y + by - 44 - (bh - 14) / 2;
     ctx.fillStyle = 'rgba(255,248,230,.94)'; rr(x - w / 2, y - bh / 2, w, bh, 6); ctx.fill(); ctx.strokeStyle = D.col; ctx.lineWidth = 1; ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 3, y + bh / 2); ctx.lineTo(x + 3, y + bh / 2); ctx.lineTo(x, y + bh / 2 + 4); ctx.closePath(); ctx.fillStyle = 'rgba(255,248,230,.94)'; ctx.fill();
     ctx.fillStyle = '#2a1430'; ctx.fillText(t, x, y + 0.5); }
@@ -13050,7 +13059,7 @@ function drawSky(t, cx, cy) {
     const lw = Math.max(2, Math.ceil(W / 3)), lh = Math.max(2, Math.ceil(H / 3)); if (!LM || LM.width !== lw || LM.height !== lh) LM = mkCanvas(lw, lh);
     const g = LM.getContext('2d'), s = lw / W, zz = ZOOM * s; g.globalCompositeOperation = 'copy'; g.fillStyle = `rgba(${kc},${Math.min(0.66, kd * 1.1)})`; g.fillRect(0, 0, lw, lh);
     g.globalCompositeOperation = 'destination-out';
-    const L = (x, y, r, a = 1) => { const sx = ((x - cx) * ZOOM + W / 2) * s, sy = ((y - cy) * ZOOM + H / 2) * s, rr = r * zz; if (sx < -rr || sy < -rr || sx > lw + rr || sy > lh + rr) return; g.globalAlpha = a; g.drawImage(SPR.light, sx - rr, sy - rr, rr * 2, rr * 2); if (WARM.length < (PC ? 40 : 20) && r >= (PC ? 40 : 56)) WARM.push(sx / s, sy / s, rr / s, a); };
+    const L = (x, y, r, a = 1) => { const point = Field3D.screen(x,y), sx = point[0] * s, sy = point[1] * s, rr = r * zz; if (sx < -rr || sy < -rr || sx > lw + rr || sy > lh + rr) return; g.globalAlpha = a; g.drawImage(SPR.light, sx - rr, sy - rr, rr * 2, rr * 2); if (WARM.length < (PC ? 40 : 20) && r >= (PC ? 40 : 56)) WARM.push(sx / s, sy / s, rr / s, a); };
     if (cx !== undefined && P) { L(P.x, P.y - 6, 190, 0.95); let n = 0;
       for (const p of projs) { if (++n > 60) break; L(p.x, p.y, p.k === 'morb' ? 70 : 36, 0.7); }
       for (const f of effects) { if (f.k === 'boom' || f.k === 'nova') L(f.x, f.y, (f.maxR || f.r || 40) * 1.6, 0.9 * Math.min(1, f.life / (f.max || 1) + 0.3)); else if (f.k === 'zone' && (f.fire || f.pull)) L(f.x, f.y, f.r * 2.2, 0.75); else if (f.k === 'star' && f.life < 0.25) L(f.x, f.y, f.r * 1.5, 0.6); }
@@ -13188,7 +13197,7 @@ function obProj(p) { if (p.crash) { const b = obHit(p.x, p.y, p.r * 0.6, 1); if 
     if (!p.ret) { p.ret = true; burst(p.x, p.y, '#9fdcff', 4, 70, 2, 0.25, true); } return; }
   if (p.k === 'scy') { if (!p.ret) { p.out = 0; burst(p.x, p.y, '#e8dcff', 4, 70, 2, 0.25, true); } return; }
   p.life = 0; if (parts.length < 360) burst(p.x, p.y, b.k === 'tree' || b.k === 'oldtree' || b.k === 'stump' ? '#a87448' : '#cfc6b0', 4, 70, 2, 0.28); }
-function obCollect(cx, cy) { obVis = []; if (G && G.town) return obVis; const vw = W / ZOOM / 2 + 70, vh = H / ZOOM / 2 + 110;
+function obCollect(cx, cy, halfWidth = W / ZOOM / 2, halfHeight = H / ZOOM / 2) { obVis = []; if (G && G.town) return obVis; const vw = halfWidth + 70, vh = halfHeight + 110;
   for (let i = Math.floor((cx - vw) / OBC); i <= Math.floor((cx + vw) / OBC); i++) for (let j = Math.floor((cy - vh) / OBC); j <= Math.floor((cy + vh) / OBC); j++)
     for (const o of obChunk(i, j)) if (!o.gone && Math.abs(o.x - cx) < vw && Math.abs(o.y - cy) < vh) obVis.push(o);
   return obVis; }
@@ -13235,16 +13244,18 @@ function drawHeroLit(o, x, y, facing, sc) {
   g2.globalCompositeOperation = 'destination-out'; g2.drawImage(HB, d, d); g2.globalCompositeOperation = 'source-over';
   g.globalAlpha = night ? 0.75 : 0.6; g.drawImage(HB2, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   ctx.drawImage(HB, x - ox, y - oy, bw, bh); }
-function inView(x, y, m) { return Math.abs(x - P.x) < W / ZOOM / 2 + m && Math.abs(y - P.y) < H / ZOOM / 2 + m; }
+function inView(x, y, m) { if (Field3D.active) return Field3D.visible(x,y,m); return Math.abs(x - P.x) < W / ZOOM / 2 + m && Math.abs(y - P.y) < H / ZOOM / 2 + m; }
 function glowAt(col, x, y, s, a = 1) { const img = SPR.glow[col]; if (!img) return; ctx.globalAlpha = a; ctx.drawImage(img, x - s / 2, y - s / 2, s, s); ctx.globalAlpha = 1; }
 
 function drawMinion(m) {
-    if (RebirthArt.minion(m)||m.dead) return; const def = MDEF[m.type], sz = def.size * m.sc; if (!inView(m.x, m.y, sz)) return;
+    if ((!Field3D.active && RebirthArt.minion(m))||m.dead) return; const def = MDEF[m.type], sz = def.size * m.sc; if (!inView(m.x, m.y, sz)) return;
+  if (!Field3D.active) {
     const FR = SPR.minion[m.type], fr = m.atk > 0.25 && FR[2] ? FR[2] : FR[Math.floor(gtime * (m.type === 'imp' ? 9 : m.type === 'hound' ? 8 : 5) + m.seed) % 2], img = m.flash > 0 ? fr.flash : fr.img;
     let ox = 0, oy = 0; if (m.atk > 0 && m.tgt && !m.tgt.dead && MBASE(m) !== 'archer') { const dx = m.tgt.x - m.x, dy = m.tgt.y - m.y, d = Math.hypot(dx, dy) || 1; ox = dx / d * 5 * m.atk; oy = dy / d * 5 * m.atk; }
     const hop = MBASE(m) === 'brute' ? 0 : m.type === 'imp' ? 3 + Math.sin(gtime * 4 + m.seed) * 2 : m.type === 'hound' ? Math.abs(Math.sin(gtime * 14 + m.seed)) * 1 : Math.abs(Math.sin(gtime * 10 + m.seed)) * 1.5;
     if (G.evo[MSRC[m.type]]) { ctx.globalCompositeOperation = 'lighter'; glowAt(EVO[MSRC[m.type]].col, m.x, m.y, sz * 1.7, 0.45 + 0.15 * Math.sin(gtime * 6 + m.seed)); ctx.globalCompositeOperation = 'source-over'; } // v18 evolved minions
     ctx.save(); ctx.translate(m.x + ox, m.y + oy - hop - (MBASE(m) === 'brute' ? m.atk * 6 : 0)); if (m.face < 0) ctx.scale(-1, 1); ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz); ctx.restore();
+  }
     if (m.hp < m.maxHp * 0.99) { const bw = Math.max(14, sz * 0.5), by = m.y + sz * 0.38; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(m.x - bw / 2, by, bw, 2.6); ctx.fillStyle = '#6ff3d0'; ctx.fillRect(m.x - bw / 2, by, bw * clamp(m.hp / m.maxHp, 0, 1), 2.6); }
   }
 /* v20: cosmetic jump (no gameplay effect: position, hitbox and collisions never change) */
@@ -13400,12 +13411,15 @@ function drawPlayerBlock() {
   if (state === 'dying' && G.dyingT <= 1.36) { V31P.death(); return; } /* v31 hero death animation */
   if (state !== 'dying' || G.dyingT > 1.1) {
     if (G.cls === 'rogue' && G.critBuffT > 0) { ctx.strokeStyle = `rgba(255,207,74,${0.3 + 0.3 * Math.sin(gtime * 12)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(P.x, P.y + 16, 15, 5, 0, 0, TAU); ctx.stroke(); }
-    ctx.globalCompositeOperation = 'lighter'; glowAt('#b56bff', P.x, P.y - 4, 110, 0.22); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; glowAt('#b56bff', P.x, P.y - 4, 110, Field3D.active ? 0.08 : 0.22); ctx.globalCompositeOperation = 'source-over';
     if (P.fx && P.fx.aegis && !(G.aegisT > 0)) { ctx.strokeStyle = `rgba(255,214,110,${0.35 + 0.15 * Math.sin(gtime * 4)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(P.x, P.y - 2, 21, 0, TAU); ctx.stroke(); }
     if (G.gearFx > 0) { ctx.globalCompositeOperation = 'lighter'; glowAt('#ffd24a', P.x, P.y - 4, 60, G.gearFx * 0.5); ctx.globalCompositeOperation = 'source-over'; }
     const jp = jumpPose(), jh = jp ? jp.h : 0, shk = 1 - 0.42 * (jp ? jp.k : 0); /* the ground shadow stays put and shrinks while airborne */
+  if (!Field3D.active) {
     ctx.globalAlpha = 1 - 0.35 * (jp ? jp.k : 0); ctx.drawImage(SPR.shadow, P.x - 17 * shk, P.y + 12 + 5.5 * (1 - shk), 34 * shk, 11 * shk); ctx.globalAlpha = 1;
+  }
     if (G.nearOb && G.tf && (G.tf.cover || G.tf.ambush)) { ctx.strokeStyle = `rgba(242,201,76,${0.35 + 0.15 * Math.sin(gtime * 5)})`; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.ellipse(P.x, P.y + 16, 19, 6.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } // v19: in cover
+  if (!Field3D.active) {
     if (P.inv > 0 && Math.floor(gtime * 20) % 2) ctx.globalAlpha = 0.45; if (G.cls === 'visage' && G.v30 && G.v30.hideT > 0) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.38); // v46: unseen
     const _pxh = PXA.hero.ok({ cls: G.cls, race: G.race, form: G.form }), _vf = V31P.face(), _dg = V31P.dodge(jp); if (jp) { ctx.save(); ctx.translate(P.x, P.y + 16 - jh); if (_dg) ctx.rotate(_dg); if (!_pxh) ctx.scale(jp.sx, jp.sy); ctx.translate(-P.x, -(P.y + 16)); }
     if (_vf && !_pxh) { ctx.save(); ctx.translate(P.x, 0); ctx.scale(0.9, 1); ctx.translate(-P.x, 0); }
@@ -13413,6 +13427,7 @@ function drawPlayerBlock() {
     if (_vf && !_pxh) ctx.restore();
     if (jp) ctx.restore();
     ctx.globalAlpha = 1;
+  }
     { const ek = Object.keys(G.evo); if (ek.length) { ctx.globalCompositeOperation = 'lighter'; ek.forEach((id, i) => { const an = gtime * 1.7 + i / ek.length * TAU, x = P.x + Math.cos(an) * 24, y = P.y - 4 + Math.sin(an) * 9; glowAt(EVO[id] ? EVO[id].col : '#ffffff', x, y, 16, 0.9); glowAt('#ffffff', x, y, 5, 0.9); }); ctx.globalCompositeOperation = 'source-over'; } } // v18: one mote per evolution
     ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(P.x - 16, P.y + 22, 32, 4.5); HBR.hp = [P.x - 16, P.y + 22, 32, 4.5]; HBR.m = null;
     ctx.fillStyle = P.hp / P.maxHp < 0.3 ? '#ff3d4e' : '#5be05a'; ctx.fillRect(P.x - 15.5, P.y + 22.5, 31 * clamp(P.hp / P.maxHp, 0, 1), 3.5);
@@ -14796,20 +14811,25 @@ function render(dt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#07040c'; ctx.fillRect(0, 0, cv.width, cv.height);
   const z = DPR * ZOOM;
-  if (!G || state === 'title' || state === 'select' || state === 'maps' || state === 'shop' || state === 'how' || state === 'talents' || (state === 'equip' && eqMode === 'stash')) { renderMenuBg(z); return; }
+  if (!G || state === 'title' || state === 'select' || state === 'maps' || state === 'shop' || state === 'how' || state === 'talents' || (state === 'equip' && eqMode === 'stash')) { Field3D.hide(); renderMenuBg(z); return; }
   let sx = 0, sy = 0; if (G.shake > 0 && !(G.cls === 'bearlina' && G.beNoShakeU > gtime)) { sx = rand(-1, 1) * G.shake * 16; sy = rand(-1, 1) * G.shake * 16; }
   const cx = P.x + sx, cy = P.y + sy; QCX = cx; QCY = cy;
-  ctx.setTransform(z, 0, 0, z, DPR * W / 2 - cx * z, DPR * H / 2 - cy * z);
-  if (G.town) drawTownWorld(cx, cy); else { drawWorldBg(cx, cy); drawPortals(); }
+  const hudContext=ctx, layer=Field3D.begin(cx,cy);
+  if (layer) {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx=layer;
+  } else ctx.setTransform(z, 0, 0, z, DPR * W / 2 - cx * z, DPR * H / 2 - cy * z);
+  try {
+  if (G.town) drawTownWorld(cx, cy); else { if (!layer) drawWorldBg(cx, cy); drawPortals(); }
   // aura (ground)
   // gems & pickups
   ctx.imageSmoothingEnabled = true;
-  for (const g of gems) { if (!inView(g.x, g.y, 30)) continue; const s = g.big ? 30 : 14 + g.tier * 3, z = g.pop > 0 ? Math.sin(Math.min(1, 1 - g.pop / 0.38) * Math.PI) * 11 : 0, by = g.y - z + Math.sin(gtime * 4 + g.x) * 1.2; // v29 XP gems: pop arc + bob
+  if (!layer) for (const g of gems) { if (!inView(g.x, g.y, 30)) continue; const s = g.big ? 30 : 14 + g.tier * 3, z = g.pop > 0 ? Math.sin(Math.min(1, 1 - g.pop / 0.38) * Math.PI) * 11 : 0, by = g.y - z + Math.sin(gtime * 4 + g.x) * 1.2; // v29 XP gems: pop arc + bob
     if (g.big || g.tier >= 2) { ctx.globalCompositeOperation = 'lighter'; glowAt(g.big ? '#5dffa8' : '#ff3d6e', g.x, by, g.big ? 40 + 6 * Math.sin(gtime * 6) : 20, g.big ? 0.55 : 0.3); ctx.globalCompositeOperation = 'source-over'; }
     ctx.drawImage(SPR.gem[g.tier], g.x - s / 2, by - s / 2, s, s);
     if (((gtime * 1.3 + g.x * 0.013) % 1) < 0.07) { ctx.globalCompositeOperation = 'lighter'; glowAt('#ffffff', g.x + s * 0.18, by - s * 0.25, s * 0.7, 0.8); ctx.globalCompositeOperation = 'source-over'; } } // twinkle
   ctx.imageSmoothingEnabled = true;
-  for (const p of picks) { if (!inView(p.x, p.y, 40)) continue; if (p.k === 'gold') { ctx.imageSmoothingEnabled = !SPR.pick.gold.px; const s = 24 + Math.min(8, (p.v || 1) * 0.8), sp = Math.abs(Math.cos(gtime * 4 + p.x * 0.3)) * 0.8 + 0.2; ctx.drawImage(SPR.pick.gold, p.x - s * sp / 2, p.y - s / 2 + Math.sin(gtime * 3 + p.x) * 1.5, s * sp, s); ctx.imageSmoothingEnabled = true; continue; }
+  if (!layer) for (const p of picks) { if (!inView(p.x, p.y, 40)) continue; if (p.k === 'gold') { ctx.imageSmoothingEnabled = !SPR.pick.gold.px; const s = 24 + Math.min(8, (p.v || 1) * 0.8), sp = Math.abs(Math.cos(gtime * 4 + p.x * 0.3)) * 0.8 + 0.2; ctx.drawImage(SPR.pick.gold, p.x - s * sp / 2, p.y - s / 2 + Math.sin(gtime * 3 + p.x) * 1.5, s * sp, s); ctx.imageSmoothingEnabled = true; continue; }
     const s = p.k === 'chest' ? (p.boss ? 58 : 46) : 34; ctx.drawImage(SPR.pick[p.k], p.x - s / 2, p.y - s / 2 + Math.sin(gtime * 3 + p.x) * 2, s, s); }
   // ground effects
   for (const m of minions) if (MBASE(m) === 'brute' && !m.dead) { const R = minionStats()[m.type].tauntR; ctx.strokeStyle = 'rgba(255,80,130,.18)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]); ctx.lineDashOffset = gtime * 12; ctx.beginPath(); ctx.ellipse(m.x, m.y + 10, R, R * 0.8, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
@@ -14860,28 +14880,28 @@ function render(dt) {
   // v15: time-of-day key light re-bake (incremental)
   { const kp = phaseName(G.t || 0); if (kp !== SPR.keyPh) relightEnemies(kp); if (SPR.rq.length) tickRelight(); }
   // v15: death animation: collapse (tip back, sink) while dissolving into a shadow silhouette, then fade
-  for (const c of corpses) V31P.corpse(c); // v31: collapse / dissolve / burst deaths
+  if (!layer) for (const c of corpses) V31P.corpse(c); // v31: collapse / dissolve / burst deaths
   ctx.globalAlpha = 1;
   SpellVisuals96.totems(ctx,gtime);
   v30Ground(); // v30 class units on the ground (puddles, traps, auras)
   // enemies
   enemies.sort((a, b) => a.y - b.y);
   // v18: one depth-sorted pass (foot y): obstacles, enemies, minions and the hero, so trunks/rocks overlap correctly
-  const DL = obCollect(cx, cy).slice(); if (G.town) for (const d of townDeco()) DL.push(d); for (const m of minions) if (MotionCompletion.minionVisible(m)) DL.push(m); DL.push(P); for(const a of HollowBell93.actors())DL.push(a); for(const a of DuoEscort91.actors())DL.push(a); for(const t of Shaman92.actors())DL.push(t); for (const e of enemies) if (!e.dead) DL.push(e); if (Array.isArray(G.npcs)) for (const n of G.npcs) DL.push(n); /* v22 traders */ if (V30[G.cls]) for (const u of V30U) if (UK30[u.ut] && !UK30[u.ut].gr && !UK30[u.ut].top) DL.push(u);
+  const DL = layer ? [] : obCollect(cx, cy).slice(); if (G.town) for (const d of townDeco()) DL.push(d); for (const m of minions) if (MotionCompletion.minionVisible(m)) DL.push(m); DL.push(P); for(const a of HollowBell93.actors())DL.push(a); for(const a of DuoEscort91.actors())DL.push(a); for(const t of Shaman92.actors())DL.push(t); for (const e of enemies) if (!e.dead) DL.push(e); if (Array.isArray(G.npcs)) for (const n of G.npcs) DL.push(n); /* v22 traders */ if (V30[G.cls]) for (const u of V30U) if (UK30[u.ut] && !UK30[u.ut].gr && !UK30[u.ut].top) DL.push(u);
   DL.sort((a, b) => (a === P ? P.y + 14 : a.k && OBT[a.k] ? a.y : a.y + (a.r || 8)) - (b === P ? P.y + 14 : b.k && OBT[b.k] ? b.y : b.y + (b.r || 8)));
   for (const e of DL) {
     if (e.td) { t36DrawDeco(e); continue; }
     if (e === P) { drawPlayerBlock(); v30Over(); continue; }
     if (e.ut && UK30[e.ut]) { v30Draw(e); continue; }
-    if(e.shamanTotem92){Shaman92.drawTotem(e);continue;}
-    if(e.bell93){if(!Art99.shrine(ctx,e))HollowBell93.draw(e);continue;}
+    if(e.shamanTotem92){if(!layer)Shaman92.drawTotem(e);continue;}
+    if(e.bell93){if(layer||!Art99.shrine(ctx,e))HollowBell93.draw(e);continue;}
     if(e.escort91){DuoEscort91.draw(e);continue;}
     if (e.npc) { drawNpc(e); continue; }
     if (e.k && OBT[e.k] && e.id !== undefined) { drawOb(e); continue; }
     if (MDEF[e.type] && minions.includes(e)) { drawMinion(e); continue; }
     if (e.dead) continue; const def = ETYPES[e.type], sz = eSz(e.type) * e.sc; if (!inView(e.x, e.y, sz)) continue;
-    if(e.type==='bell_stalker93'||e.type==='bell_keeper93'){if(Art99.encounter(ctx,e))continue;ctx.save();ctx.translate(e.x,e.y+Math.sin(gtime*3)*2);EDRAW[e.type](ctx,{p:gtime});ctx.restore();continue;}
-    if(e.type==='myers_hunter'){ctx.save();ctx.translate(e.x,e.y-4);ctx.scale((e.face<0?-1:1)*1.12,1.12);ActorAnimations.draw(ctx,{cls:'myers',race:'shade',gender:'male',moving:true,t:gtime,cos:{}});ctx.restore();continue;}
+    if(!layer&&(e.type==='bell_stalker93'||e.type==='bell_keeper93')){if(Art99.encounter(ctx,e))continue;ctx.save();ctx.translate(e.x,e.y+Math.sin(gtime*3)*2);EDRAW[e.type](ctx,{p:gtime});ctx.restore();continue;}
+    if(!layer&&e.type==='myers_hunter'){ctx.save();ctx.translate(e.x,e.y-4);ctx.scale((e.face<0?-1:1)*1.12,1.12);ActorAnimations.draw(ctx,{cls:'myers',race:'shade',gender:'male',moving:true,t:gtime,cos:{}});ctx.restore();continue;}
     if (e.under) { ctx.fillStyle = 'rgba(90,60,30,.85)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 8, 15, 6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#8a6a40'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(e.x - 9 + i * 6, e.y + 6 + Math.sin(gtime * 9 + i + e.seed) * 2, 2.6, 0, TAU); ctx.fill(); } continue; }
     if (e.st === 'tele') { ctx.strokeStyle = `rgba(255,80,60,${0.25 + 0.25 * Math.sin(gtime * 30)})`; ctx.lineWidth = e.r * 1.6; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.dx * (e.tl || 380), e.y + e.dy * (e.tl || 380)); ctx.stroke(); }
     if (e.elite && e.aff.includes('warded')) { ctx.strokeStyle = 'rgba(197,107,255,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -gtime * 20; ctx.beginPath(); ctx.arc(e.x, e.y, 120, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
@@ -14895,12 +14915,14 @@ function render(dt) {
     const ooz = e.type === 'splitter' || e.type === 'oozelet', rc = e.flash > 0 ? Math.min(1, e.flash / 0.08) : 0, away = e.x >= P.x ? 1 : -1,
       k = (ooz && !frz ? 0.07 * Math.sin(gtime * 9 + e.seed * 7) : 0) + rc * 0.05, bob = flt && !frz ? sz * (0.07 + 0.045 * Math.sin(gtime * 3.2 + e.seed * 5)) : 0,
       jx = rc * away * 2.2, wk = wind ? 1.04 : 1, dw = sz * (1 + k) * wk, dh = sz * (1 - k) * wk, by = e.y + sz / 2, tilt = rc * away * (def.boss ? 0.04 : 0.15);
+  if (!Field3D.active) {
     if (flt) { const sa = 0.55 - bob / sz; ctx.globalAlpha *= 1; ctx.drawImage(SPR.shadow, e.x - sz * 0.3 * sa * 1.6, e.y + sz * 0.38, sz * 0.6 * sa * 1.6, sz * 0.15 * sa * 1.6); }
     if(!(PXA.on&&EnemyArtwork.draw(ctx,e,{wind,jx,by,dw,dh,bob,tilt,vf:V31P.eFace(e)}))){
       const A=SPR.enemy[e.type]||SPR.enemy[def.artBase]||SPR.enemy.warden,fi=frz?0:Math.floor(gtime*(flt?7:clamp(4*e.spd/(def.size*.55),2.5,9)*(e.st==='charge'||e.st==='dash'?2:1))+e.seed*4)&3;
       const fr=wind?A.wind:A[fi],img=e.flash>0?fr.flash:fr.img,_px=img&&img.px;if(_px)ctx.imageSmoothingEnabled=false;
       V31P.eBody(e,A,fr,img,wind,jx,by,dw,dh,bob,tilt);if(_px)ctx.imageSmoothingEnabled=true;
     }
+  }
     ctx.globalAlpha = 1;
     if (e.rotT > 0 || e.agT > 0 || e.volT > 0 || e.blT > 0) drawAff(e, sz);
     if (e.frzT > 0 || e.chlT > 0 || e.bnT > 0) drawElem(e, sz, by, dw, dh);
@@ -15049,6 +15071,7 @@ function render(dt) {
     ctx.globalAlpha = Math.min(1, n.life * 3); ctx.font = `900 ${Math.round(n.s * pop * 1.1)}px "Arial Rounded MT Bold","Trebuchet MS",-apple-system,system-ui,sans-serif`; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(16,6,28,.95)';
     ctx.strokeText(n.v, n.x, n.y - hop); ctx.fillStyle = n.c; ctx.fillText(n.v, n.x, n.y - hop); }
   ctx.globalAlpha = 1;
+  } finally { ctx=hudContext; }
   // screen space
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const sky = drawSky(G.t, cx, cy); w28Screen(); townScreen(cx, cy); drawHeartMoon();
@@ -15076,7 +15099,7 @@ function drawHUD() {
   drawFieldHUD();
   Polish87.bossMarkers();
   HollowBell93.marker(); drawQuestHUD(); npcHUD(); DuoEscort91.marker(); w28HUD(); v30HUD(); ph46HUD(); hm47HUD(); ultHUD(); drawMsgs(SAFE.t);
-  if (!G.moved && !G.town && state === 'play') { ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';ctx.font='500 11px system-ui';ctx.fillStyle='#cad4c0';const text=PC?'WASD / arrows to move · hold the mouse to steer':'Touch and drag anywhere to move';ctx.strokeStyle='#10201df0';ctx.lineWidth=4;ctx.strokeText(text,W/2,H-SAFE.b-((FIELD_LAYOUT?FIELD_LAYOUT.dock.h:97)+64));ctx.fillText(text,W/2,H-SAFE.b-((FIELD_LAYOUT?FIELD_LAYOUT.dock.h:97)+64));ctx.restore(); }
+  if (!G.moved && !G.town && state === 'play') { ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';ctx.font='500 11px system-ui';ctx.fillStyle='#cad4c0';const text=PC?'WASD / arrows to move · mouse to steer · V camera':'Touch and drag anywhere to move';ctx.strokeStyle='#10201df0';ctx.lineWidth=4;ctx.strokeText(text,W/2,H-SAFE.b-((FIELD_LAYOUT?FIELD_LAYOUT.dock.h:97)+64));ctx.fillText(text,W/2,H-SAFE.b-((FIELD_LAYOUT?FIELD_LAYOUT.dock.h:97)+64));ctx.restore(); }
 }
 /* v29: messages - a dark panel, big bold sans-serif text, a title + one plain line.
    They stack in one column under the HUD (below the quest tracker, DPS button, quest/achievement popups and event timer),
@@ -15199,7 +15222,16 @@ function renderTitleScene() {
 }
 
 function renderMenuBg(z) {
-  if (state === 'title') { renderTitleScene(); return; }
+  if (state === 'title') {
+    if(Field3D.title()){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      const shade=ctx.createLinearGradient(0,0,0,cv.height);
+      shade.addColorStop(0,'#08041788');shade.addColorStop(.32,'#08041700');
+      shade.addColorStop(.76,'#08041700');shade.addColorStop(1,'#050315d9');
+      ctx.fillStyle=shade;ctx.fillRect(0,0,cv.width,cv.height);
+    } else renderTitleScene();
+    return;
+  }
   const cx = gtime * 14, cy = gtime * 7;
   ctx.setTransform(z, 0, 0, z, DPR * W / 2 - cx * z, DPR * H / 2 - cy * z);
   drawWorldBg(cx, cy);
@@ -16079,6 +16111,11 @@ bind('btnAudTest', () => { const l = ['swish', 'zap', 'summon', 'twang', 'scythe
 bind('btnAudBack', closeSettings);
 bind('btnMuteT', () => goSettings('title')); bind('btnMuteP', () => goSettings('pause'));
 bind('btnSettingsControls', () => goKeys('settings'));
+Field3D.setMode(save.fieldCamera);
+bind('fieldCamera',Field3D.cycle);
+window.addEventListener('keydown',e=>{
+  if(state==='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.code==='KeyV') Field3D.cycle();
+});
 bind('btnHow', () => { state = 'how'; show('how'); }); bind('btnHowBack', goTitle);
 let keysFrom = 'title';
 function goKeys(from) { keysFrom = from; show('keys'); if (from === 'pause') $('pauseBtn').classList.add('hidden'); }
